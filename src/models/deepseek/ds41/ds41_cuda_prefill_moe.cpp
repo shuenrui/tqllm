@@ -908,8 +908,8 @@ void run_prefill_moe_legacy_lots(Ds41Cuda &e, int l, int local_layer, int wpos, 
 
 bool ds41_want_prefill_cpu_lane(const Ds41Cuda &e, int local_layer, int n_tokens, bool allow_cpu_lane,
                                 bool layer_borrowed) {
-    if (!allow_cpu_lane || n_tokens > kDs41PlanPrefillMax || !e.cpu_lane_active(local_layer) || e.route_trace.on ||
-        !e.bank || !e.cpu_out_dev_b || !e.cpu_asg_dev_ids)
+    if (!allow_cpu_lane || n_tokens <= 8 || n_tokens > kDs41PlanPrefillMax || !e.cpu_lane_active(local_layer) ||
+        e.route_trace.on || !e.bank || !e.cpu_out_dev_b || !e.cpu_asg_dev_ids)
         return false;
     const bool ready_for_cpu = layer_borrowed ? e.bank->has_layout(local_layer) : e.bank->bank_ready(local_layer);
     const auto *ht = e.bank->host_tier();
